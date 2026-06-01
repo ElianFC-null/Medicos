@@ -52,5 +52,36 @@ namespace Medicos.Servicios
                 medico.Especialidades.Add(especialidad);
             }
         }
+
+        public Paciente ObtenerPaciente(int id)
+        {
+            return _pacientes.FirstOrDefault(p => p.Id == id);
+        }
+
+        public Medico ObtenerMedico(int id)
+        {
+            return _medicos.FirstOrDefault(m => m.Id == id);
+        }
+
+        public Especialidad ObtenerEspecialidad(int id)
+        {
+            return _especialidades.FirstOrDefault(e => e.Id == id);
+        }
+
+        public List<Paciente> ObtenerPacientes()
+        {
+            return _pacientes;
+        }
+
+        public List<Medico> ObtenerMedicos()
+        {
+            return _medicos;
+        }
+
+        public List<Especialidad> ObtenerEspecialidades()
+        {
+            return _especialidades;
+        }
+
     }
 }

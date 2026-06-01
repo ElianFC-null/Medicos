@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Medicos.Modelos;
+using Medicos.Servicios;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,6 +10,19 @@ namespace Medicos
 {
     internal class Program
     {
+        static GestorClinica gestorClinica = new GestorClinica();
+
+        static ServicioNotificacionEmail servicioNotificacion =
+            new ServicioNotificacionEmail();
+
+        static GestorCitas gestorCitas =
+            new GestorCitas(servicioNotificacion);
+
+        static int contadorPacientes = 1;
+        static int contadorMedicos = 1;
+        static int contadorEspecialidades = 1;
+        static int contadorCitas = 1;
+
         static void Main(string[] args)
         {
             int opcion;
@@ -25,57 +40,63 @@ namespace Medicos
                 Console.WriteLine("6. Consultar Citas por Medico");
                 Console.WriteLine("7. Cancelar Cita");
                 Console.WriteLine("8. Reprogramar Cita");
-                Console.WriteLine("9. Enviar Recordatorio");
                 Console.WriteLine("0. Salir");
+
                 Console.Write("\nSeleccione una opcion: ");
 
-                opcion = int.Parse(Console.ReadLine());
-
-                switch (opcion)
+                if (!int.TryParse(Console.ReadLine(), out opcion))
                 {
-                    case 1:
-                        RegistrarPaciente();
-                        break;
+                    opcion = -1;
+                }
 
-                    case 2:
-                        RegistrarMedico();
-                        break;
+                try
+                {
+                    switch (opcion)
+                    {
+                        case 1:
+                            RegistrarPaciente();
+                            break;
 
-                    case 3:
-                        RegistrarEspecialidad();
-                        break;
+                        case 2:
+                            RegistrarMedico();
+                            break;
 
-                    case 4:
-                        AgendarCita();
-                        break;
+                        case 3:
+                            RegistrarEspecialidad();
+                            break;
 
-                    case 5:
-                        ConsultarCitasPaciente();
-                        break;
+                        case 4:
+                            AgendarCita();
+                            break;
 
-                    case 6:
-                        ConsultarCitasMedico();
-                        break;
+                        case 5:
+                            ConsultarCitasPaciente();
+                            break;
 
-                    case 7:
-                        CancelarCita();
-                        break;
+                        case 6:
+                            ConsultarCitasMedico();
+                            break;
 
-                    case 8:
-                        ReprogramarCita();
-                        break;
+                        case 7:
+                            CancelarCita();
+                            break;
 
-                    case 9:
-                        EnviarRecordatorio();
-                        break;
+                        case 8:
+                            ReprogramarCita();
+                            break;
 
-                    case 0:
-                        Console.WriteLine("Saliendo...");
-                        break;
+                        case 0:
+                            Console.WriteLine("Saliendo...");
+                            break;
 
-                    default:
-                        Console.WriteLine("Opcion no valida.");
-                        break;
+                        default:
+                            Console.WriteLine("Opcion no valida.");
+                            break;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("\nERROR: " + ex.Message);
                 }
 
                 if (opcion != 0)
@@ -93,17 +114,24 @@ namespace Medicos
 
             Console.WriteLine("=== REGISTRAR PACIENTE ===");
 
-            Console.Write("Cedula: ");
-            string cedula = Console.ReadLine();
-
             Console.Write("Nombre: ");
             string nombre = Console.ReadLine();
+
+            Console.Write("Cedula: ");
+            string cedula = Console.ReadLine();
 
             Console.Write("Telefono: ");
             string telefono = Console.ReadLine();
 
             Console.Write("Correo: ");
             string correo = Console.ReadLine();
+
+            gestorClinica.RegistrarPaciente(
+                contadorPacientes++,
+                nombre,
+                cedula,
+                telefono,
+                correo);
 
             Console.WriteLine("\nPaciente registrado correctamente.");
         }
@@ -117,11 +145,13 @@ namespace Medicos
             Console.Write("Nombre: ");
             string nombre = Console.ReadLine();
 
-            Console.Write("Matricula: ");
-            string matricula = Console.ReadLine();
+            Console.Write("Licencia Medica: ");
+            string licencia = Console.ReadLine();
 
-            Console.Write("Id Especialidad: ");
-            int idEspecialidad = int.Parse(Console.ReadLine());
+            gestorClinica.RegistrarMedico(
+                contadorMedicos++,
+                nombre,
+                licencia);
 
             Console.WriteLine("\nMedico registrado correctamente.");
         }
@@ -134,6 +164,10 @@ namespace Medicos
 
             Console.Write("Nombre Especialidad: ");
             string nombre = Console.ReadLine();
+
+            gestorClinica.RegistrarEspecialidad(
+                contadorEspecialidades++,
+                nombre);
 
             Console.WriteLine("\nEspecialidad registrada correctamente.");
         }
@@ -153,6 +187,27 @@ namespace Medicos
             Console.Write("Fecha y Hora (dd/MM/yyyy HH:mm): ");
             DateTime fecha = DateTime.Parse(Console.ReadLine());
 
+            Paciente paciente = gestorClinica.ObtenerPaciente(idPaciente);
+            Medico medico = gestorClinica.ObtenerMedico(idMedico);
+
+            if (paciente == null)
+            {
+                Console.WriteLine("Paciente no encontrado.");
+                return;
+            }
+
+            if (medico == null)
+            {
+                Console.WriteLine("Medico no encontrado.");
+                return;
+            }
+
+            gestorCitas.AgendarCita(
+                contadorCitas++,
+                paciente,
+                medico,
+                fecha);
+
             Console.WriteLine("\nCita agendada correctamente.");
         }
 
@@ -165,7 +220,16 @@ namespace Medicos
             Console.Write("Id Paciente: ");
             int idPaciente = int.Parse(Console.ReadLine());
 
-            Console.WriteLine("\nMostrando citas...");
+            var citas = gestorCitas.ConsultarPorPaciente(idPaciente);
+
+            foreach (var cita in citas)
+            {
+                Console.WriteLine(
+                    $"Id:{cita.Id} | " +
+                    $"Fecha:{cita.FechaHora} | " +
+                    $"Medico:{cita.Medico.Nombre} | " +
+                    $"Estado:{cita.Estado}");
+            }
         }
 
         static void ConsultarCitasMedico()
@@ -177,7 +241,16 @@ namespace Medicos
             Console.Write("Id Medico: ");
             int idMedico = int.Parse(Console.ReadLine());
 
-            Console.WriteLine("\nMostrando citas...");
+            var citas = gestorCitas.ConsultarPorMedico(idMedico);
+
+            foreach (var cita in citas)
+            {
+                Console.WriteLine(
+                    $"Id:{cita.Id} | " +
+                    $"Fecha:{cita.FechaHora} | " +
+                    $"Paciente:{cita.Paciente.Nombre} | " +
+                    $"Estado:{cita.Estado}");
+            }
         }
 
         static void CancelarCita()
@@ -188,6 +261,8 @@ namespace Medicos
 
             Console.Write("Id Cita: ");
             int idCita = int.Parse(Console.ReadLine());
+
+            gestorCitas.CancelarCita(idCita);
 
             Console.WriteLine("\nCita cancelada correctamente.");
         }
@@ -204,19 +279,10 @@ namespace Medicos
             Console.Write("Nueva Fecha (dd/MM/yyyy HH:mm): ");
             DateTime nuevaFecha = DateTime.Parse(Console.ReadLine());
 
+            gestorCitas.ReprogramarCita(idCita, nuevaFecha);
+
             Console.WriteLine("\nCita reprogramada correctamente.");
-        }
-
-        static void EnviarRecordatorio()
-        {
-            Console.Clear();
-
-            Console.WriteLine("=== ENVIAR RECORDATORIO ===");
-
-            Console.Write("Id Cita: ");
-            int idCita = int.Parse(Console.ReadLine());
-
-            Console.WriteLine("\nRecordatorio enviado correctamente.");
         }
     }
 }
+

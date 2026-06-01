@@ -48,12 +48,13 @@
     <Compile Include="Modelos\Especialidad.cs" />
     <Compile Include="Modelos\Medico.cs" />
     <Compile Include="Modelos\Paciente.cs" />
-    <Compile Include="NewFolder1\NotificacionesCorreo.cs" />
-    <Compile Include="NewFolder1\NotificacionSms.cs" />
+    <Compile Include="Notis\NotificacionesCorreo.cs" />
+    <Compile Include="Notis\NotificacionSms.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Servicios\GestorCitas.cs" />
     <Compile Include="Servicios\GestorClinica.cs" />
+    <Compile Include="Servicios\ServicioNotificacionEmail.cs" />
     <Compile Include="Validaciones\ValidarDatos.cs" />
   </ItemGroup>
   <ItemGroup>
