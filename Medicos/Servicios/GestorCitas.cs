@@ -14,7 +14,7 @@ namespace Medicos.Servicios
         private readonly List<Cita> _citas = new List<Cita>();
         private readonly IServicioNotificacion _servicioNotificacion;
 
-        // DIP: Dependemos de la abstracción de notificaciones, no de algo acoplado de forma rígida
+     
         public GestorCitas(IServicioNotificacion servicioNotificacion)
         {
             _servicioNotificacion = servicioNotificacion;
@@ -37,7 +37,7 @@ namespace Medicos.Servicios
         {
             var cita = _citas.FirstOrDefault(c => c.Id == idCita);
 
-            // Corrección C# 7.3: Reemplazo del operador '?? throw' por una estructura condicional clásica
+         
             if (cita == null)
             {
                 throw new InvalidOperationException("La cita especificada no existe.");
@@ -53,7 +53,7 @@ namespace Medicos.Servicios
 
             var cita = _citas.FirstOrDefault(c => c.Id == idCita);
 
-            // Corrección C# 7.3: Reemplazo del operador '?? throw'
+       
             if (cita == null)
             {
                 throw new InvalidOperationException("La cita especificada no existe.");
@@ -77,7 +77,7 @@ namespace Medicos.Servicios
             return _citas.Where(c => c.Medico.Id == idMedico).ToList();
         }
 
-        // DRY: Lógica de validación de colisión de horarios centralizada internamente
+     
         private void ValidarDisponibilidadMedico(Medico medico, DateTime fechaHora)
         {
             bool estaOcupado = _citas.Any(c => c.Medico.Id == medico.Id && c.FechaHora == fechaHora && c.Estado != EstadoCita.Cancelada);
