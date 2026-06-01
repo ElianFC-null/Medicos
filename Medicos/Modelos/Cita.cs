@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Medicos.Modelos
 {
     public enum EstadoCita
-    {
+    {   //Datos de un estado de cita
         Agendada,
         Cancelada,
         Reprogramada
